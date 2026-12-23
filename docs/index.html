@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One storm over Memphis</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Every FedEx plane into and out of Memphis on two nights in December 2026: an ordinary one, and the one when a thunderstorm crossed.">
+<meta name="theme-color" content="#eaf0f6">
+<meta property="og:title" content="One storm over Memphis">
+<meta property="og:description" content="Every FedEx plane into and out of Memphis on two nights in December 2026, minute by minute.">
+<meta property="og:image" content="https://johnmikedev.github.io/OvernightParcels/Cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="Icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="Style.css">
+<link rel="preload" href="Fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="Data/Mem20261203.json" as="fetch" crossorigin>
+<link rel="preload" href="Data/Mem20261202.json" as="fetch" crossorigin>
+<link rel="preload" href="Data/GroundMem.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="Map.js">
+<script type="module" src="App.js"></script>
+</head>
+<body>
+<main>
+<section id="stage" aria-label="Two nights at Memphis">
+  <header>
+    <h1>One storm over Memphis, and <span data-n="bOutLate">135</span> planes left late</h1>
+    <p id="about">FedEx sorts its parcels in Memphis at night. Here are its planes on two nights in December 2026, at the same minute.</p>
+  </header>
+  <div id="which" role="group" aria-label="Which night">
+    <button type="button" data-side="0" aria-pressed="false">Wed 2 December</button>
+    <button type="button" data-side="1" aria-pressed="true">Thu 3 December</button>
+  </div>
+  <div id="pair">
+    <div class="night" data-side="0"><h2></h2><p class="now"></p><div class="map"></div></div>
+    <div class="night" data-side="1"><h2></h2><p class="now"></p><div class="map"></div></div>
+    <canvas id="sky" role="img" aria-label="Two maps of the planes' paths around Memphis airport, one for each night. The counts are in the text above each map."></canvas>
+    <div id="tip" role="status" hidden></div>
+  </div>
+  <div id="run">
+    <button type="button" id="play" aria-label="Run the night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17L21 12z"/></svg></button>
+    <p id="clock"><b></b><span>local time in Memphis</span></p>
+    <div id="strip" role="slider" tabindex="0" aria-label="Time in Memphis" aria-valuemin="0" aria-valuemax="660" aria-valuenow="299">
+      <div id="bars"><canvas id="pale"></canvas><div id="past"><canvas id="full"></canvas></div><div id="caps"></div><i id="hand"></i></div>
+      <div id="hours" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div id="foot">
+    <p id="key"><svg viewBox="0 0 64 12" aria-hidden="true"><path d="M1 6h22" stroke="#10233f"/><path d="M22 6h15" stroke="#d8122b" stroke-width="1.5"/><path d="M37 6h13" stroke="#d8122b" stroke-width="3"/><path d="M50 6h13" stroke="#d8122b" stroke-width="5"/></svg>Red is over 15 minutes late. The heavier<span> the line</span>, the later<span> the plane</span>.</p>
+    <a id="more" href="#next">What happened next</a>
+    <p id="source">Planes: adsb.lol.<span> Weather: Iowa State University.</span></p>
+  </div>
+</section>
+
+<section id="next" class="part">
+  <div class="tell">
+    <h2>They left <span data-n="middle">51</span> minutes late and landed <span data-n="middleFar">51</span> minutes late</h2>
+    <p>When the planes went out again in the morning, all <span data-n="bOutLate">135</span> that can be judged were more than 15 minutes late. The middle one was <span data-n="middle">51</span> minutes late, and it still was when it landed.</p>
+    <p>Each red line is one of those planes, from how late it left Memphis to how late it landed at the other end. If they'd made up time in the air, the lines would fall towards the usual time at the bottom. They don't.</p>
+    <p>The storm isn't special in that. On all the weeknights together, <span data-n="left30">421</span> planes left one of the three airports more than half an hour late, and they landed just as late.</p>
+  </div>
+  <div id="slopes" role="img" aria-label="One line for each plane that left Memphis on the morning after the storm. The left end is how late it left, the right end how late it landed. Nearly all the lines are flat."></div>
+</section>
+
+<section id="every" class="part">
+  <div class="tell">
+    <h2>The other nights</h2>
+    <p>I followed FedEx, UPS and DHL for <span data-n="nights">28</span> nights. The bars are the minutes the middle plane left late, or early if they hang down. Touch one and that night's planes are drawn.</p>
+  </div>
+  <div id="one">
+    <h3 id="onename" role="status"></h3>
+    <p id="onesays"></p>
+    <canvas id="onemap" role="img" aria-label="Map of the planes' paths on the night you picked"></canvas>
+    <div id="ways" role="group" aria-label="Which planes"><button type="button" aria-pressed="true">Coming in</button><button type="button" aria-pressed="false">Leaving</button></div>
+  </div>
+  <div id="grid"></div>
+</section>
+
+<section id="notes" class="part">
+  <div>
+    <h2>How late is counted</h2>
+    <p>There's no timetable in the data, so each flight is compared with itself. Its usual time is the middle one of its other nights, and late means more than 15 minutes after that. Grey ones fly too rarely to have a usual time.</p>
+    <h2>What this can't show</h2>
+    <p>I can see planes, not parcels. A company that's late every night would look fine here. And it was one storm. Where a line is dotted, nobody heard the plane for ten minutes or more, so that part is a guess. The night of 17 December has planes missing.</p>
+    <h2>Where it comes from</h2>
+    <p>Plane positions are from <a href="https://github.com/adsblol/globe_history_2026">adsb.lol</a> under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>, weather reports from <a href="https://mesonet.agron.iastate.edu/request/download.phtml">Iowa State University</a>, airports from <a href="https://github.com/davidmegginson/ourairports-data">OurAirports</a> and the map from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. <span id="code"></span></p>
+  </div>
+  <table>
+    <caption>The two nights in numbers</caption>
+    <thead><tr><td></td><th scope="col">2 December</th><th scope="col">3 December</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Planes coming in</th><td data-n="aIn">151</td><td data-n="bIn">150</td></tr>
+      <tr><th scope="row">Landed by 1:59 am</th><td data-n="aLanded">151</td><td data-n="bLanded">126</td></tr>
+      <tr><th scope="row">Flew circles first</th><td data-n="aCircled">0</td><td data-n="bCircled">22</td></tr>
+      <tr><th scope="row">Middle plane landed</th><td data-n="aInMiddle">3 minutes late</td><td data-n="bInMiddle">26 minutes late</td></tr>
+      <tr><th scope="row">Planes leaving</th><td data-n="aOut">149</td><td data-n="bOut">144</td></tr>
+      <tr><th scope="row">Of those, can be judged</th><td data-n="aJudged">141</td><td data-n="bJudged">135</td></tr>
+      <tr><th scope="row">Left over 15 minutes late</th><td data-n="aOutLate">14</td><td data-n="bOutLate">135</td></tr>
+      <tr><th scope="row">Middle plane left</th><td data-n="aOutMiddle">4 minutes early</td><td data-n="bOutMiddle">51 minutes late</td></tr>
+      <tr><th scope="row">Middle plane at the other end</th><td data-n="aFarMiddle">4 minutes early</td><td data-n="bFarMiddle">51 minutes late</td></tr>
+    </tbody>
+  </table>
+</section>
+</main>
+<noscript><img src="Cover.jpg" alt="Planes coming into Memphis on an ordinary night and on the night of the storm" width="1200" height="750" style="width:100%;height:auto"></noscript>
+</body>
+</html>

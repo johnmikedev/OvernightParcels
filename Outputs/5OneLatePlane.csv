@@ -1,0 +1,13 @@
+Company,Hub,LandedMinutesLate,Planes,OwnDepartureLate,AgainstTheOthersThatNight,HoursOnTheGround
+FedEx,MEM,on time or early,1194,-5.2,-0.2,4.9
+FedEx,MEM,15 to 30,137,2.0,1.9,4.5
+FedEx,MEM,30 to 60,91,11.0,0.8,4.6
+FedEx,MEM,over 60,58,5.5,-0.5,3.8
+UPS,SDF,on time or early,1249,-1.0,-0.5,3.9
+UPS,SDF,15 to 30,126,0.2,-0.1,3.6
+UPS,SDF,30 to 60,55,2.8,2.0,3.3
+UPS,SDF,over 60,54,0.6,2.9,3.0
+DHL,LEJ,on time or early,687,-1.5,0.2,4.5
+DHL,LEJ,15 to 30,73,-1.8,-1.3,4.3
+DHL,LEJ,30 to 60,27,-3.9,-1.6,5.1
+DHL,LEJ,over 60,22,-2.2,-1.7,3.9

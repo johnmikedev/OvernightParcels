@@ -1,0 +1,7 @@
+Company,Hub,Nights,LatePlanes,LeftLate,OnTheWay,NearHub
+FedEx,MEM,Ordinary nights,356,0.864,0.023,0.112
+FedEx,MEM,Worst night,91,0.636,0.187,0.177
+UPS,SDF,Ordinary nights,277,0.95,0.008,0.042
+UPS,SDF,Worst night,51,0.823,0.094,0.083
+DHL,LEJ,Ordinary nights,145,0.926,0.044,0.03
+DHL,LEJ,Worst night,17,1.029,0.001,-0.03
