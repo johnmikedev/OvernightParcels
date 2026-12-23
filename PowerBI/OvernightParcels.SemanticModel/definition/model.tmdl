@@ -1,0 +1,18 @@
+/// FedEx, UPS and DHL planes over 28 nights before Christmas 2026, and how late each one was.
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Flights
+ref table Positions
+ref table Nights
+ref table Companies
+ref table Airports
+ref table 'Key measures'
+

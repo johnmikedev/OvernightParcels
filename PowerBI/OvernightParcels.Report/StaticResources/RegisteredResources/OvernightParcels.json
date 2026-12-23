@@ -1,0 +1,136 @@
+{
+  "name": "OvernightParcels",
+  "dataColors": [
+    "#8FA3B8",
+    "#C80F27",
+    "#10233F",
+    "#465A72",
+    "#B9C8D7",
+    "#6C849C",
+    "#8A1A2A",
+    "#D3DFEA"
+  ],
+  "background": "#EAF0F6",
+  "foreground": "#10233F",
+  "tableAccent": "#10233F",
+  "textClasses": {
+    "title": {
+      "fontFace": "DIN",
+      "fontSize": 14,
+      "color": "#10233F"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 11,
+      "color": "#10233F"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#465A72"
+    },
+    "callout": {
+      "fontFace": "DIN",
+      "fontSize": 28,
+      "color": "#10233F"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "show": false
+          }
+        ],
+        "legend": [
+          {
+            "show": false
+          }
+        ],
+        "visualTooltip": [
+          {
+            "show": true,
+            "background": {
+              "solid": {
+                "color": "#10233F"
+              }
+            },
+            "themedBackground": {
+              "solid": {
+                "color": "#10233F"
+              }
+            },
+            "titleFontColor": {
+              "solid": {
+                "color": "#C9D6E3"
+              }
+            },
+            "themedTitleFontColor": {
+              "solid": {
+                "color": "#C9D6E3"
+              }
+            },
+            "valueFontColor": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "themedValueFontColor": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "fontFamily": "Segoe UI",
+            "fontSize": 10,
+            "transparency": 0
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#EAF0F6"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#EAF0F6"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,214 @@
+/// One row for each plane that landed at, or left, one of the three airports during the night wave.
+table Flights
+	lineageTag: 91adc76c-a88f-543b-938a-52e033730c21
+
+	/// Row number, the key to Positions.
+	column Row
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: ac7478ee-a722-514c-a8eb-c16009a45db9
+		summarizeBy: none
+		sourceColumn: Row
+
+		annotation SummarizationSetBy = User
+
+	/// Flight number, which way it was going and the night. One plane on one night.
+	column Flight
+		dataType: string
+		lineageTag: 8dbf7edf-55ba-5075-a3ba-468a454f4883
+		summarizeBy: none
+		sourceColumn: Flight
+
+		annotation SummarizationSetBy = User
+
+	/// Airport where the parcels are sorted, the key to Companies.
+	column Hub
+		dataType: string
+		isHidden
+		lineageTag: 7429913f-6a20-5ae2-a86b-5073ef47719b
+		summarizeBy: none
+		sourceColumn: Hub
+
+		annotation SummarizationSetBy = User
+
+	/// The evening the night began on, the key to Nights.
+	column Night
+		dataType: dateTime
+		isHidden
+		formatString: d mmmm yyyy
+		lineageTag: fb7bdd76-a2c1-5fcf-a03c-63ff7291f2e2
+		summarizeBy: none
+		sourceColumn: Night
+
+		annotation SummarizationSetBy = User
+
+	/// Airport at the other end, the key to Airports.
+	column Airport
+		dataType: string
+		isHidden
+		lineageTag: 27437864-b01f-566d-bbf2-56d2b6f2c854
+		summarizeBy: none
+		sourceColumn: Airport
+
+		annotation SummarizationSetBy = User
+
+	/// Landing or Leaving, seen from the sorting airport.
+	column Way
+		dataType: string
+		lineageTag: e88dba70-a080-5434-b82f-1d62f2e76325
+		summarizeBy: none
+		sourceColumn: Way
+
+		annotation SummarizationSetBy = User
+
+	/// Time on the runway, on the airport's own clock.
+	column Clock
+		dataType: string
+		lineageTag: b4c4bb79-f6f4-53bc-808c-1783f94ff203
+		summarizeBy: none
+		sourceColumn: Clock
+
+		annotation SummarizationSetBy = User
+
+	/// The same time as a number, so nights can be laid over each other. Minus is before midnight.
+	column 'Hours after midnight'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 27905960-7858-595e-88fd-ddd489aa9a8d
+		summarizeBy: none
+		sourceColumn: Hours after midnight
+
+		annotation SummarizationSetBy = User
+
+	/// Minutes after the usual time of the same flight number. Empty if it flew on too few nights to have one.
+	column 'Minutes late'
+		dataType: double
+		formatString: 0.0
+		lineageTag: c247053d-8f57-5502-87bd-57c975cde80a
+		summarizeBy: none
+		sourceColumn: Minutes late
+
+		annotation SummarizationSetBy = User
+
+	/// The same at the other airport.
+	column 'Minutes late at the other end'
+		dataType: double
+		formatString: 0.0
+		lineageTag: d5b18626-3979-5fe7-9542-dd0607d71b35
+		summarizeBy: none
+		sourceColumn: Minutes late at the other end
+
+		annotation SummarizationSetBy = User
+
+	/// Yes if the plane flew at least one full circle before it landed.
+	column Circled
+		dataType: string
+		lineageTag: 7f7ab7a1-609e-546d-a9d5-34f23eb93f5e
+		summarizeBy: none
+		sourceColumn: Circled
+
+		annotation SummarizationSetBy = User
+
+	/// Ordinary night, Worst night, or Left out of the comparisons: weekends, Thanksgiving and nights with planes missing.
+	column 'Kind of night'
+		dataType: string
+		lineageTag: ca6a0f08-f308-53ae-b7af-54f24f989308
+		summarizeBy: none
+		sourceColumn: Kind of night
+
+		annotation SummarizationSetBy = User
+
+	/// 0 for the first plane of the night, 1 for the last.
+	column 'Place in the wave'
+		dataType: double
+		formatString: 0.00
+		lineageTag: d2d7c5d8-bb65-5370-b4cb-6492c403b761
+		summarizeBy: none
+		sourceColumn: Place in the wave
+
+		annotation SummarizationSetBy = User
+
+	/// Late means more than 15 minutes after the usual time.
+	column 'Late or not' =
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( Flights[Minutes late] ), "No usual time",
+			    Flights[Minutes late] > 15, "Late",
+			    "On time"
+			)
+		dataType: string
+		lineageTag: 28754ceb-415e-5e03-add7-796f6ef340e5
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	/// Landing or leaving, and late or not. Gives each plane its shape and colour.
+	column Mark =
+			Flights[Way] & ", " & LOWER ( Flights[Late or not] )
+		dataType: string
+		lineageTag: 95ea0011-b194-51da-8156-83ed7717c83c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	/// Middle of the ten minutes the plane used the runway in, in hours after midnight.
+	column 'Ten minutes' =
+			IF ( NOT ISBLANK ( Flights[Hours after midnight] ), INT ( Flights[Hours after midnight] * 6 ) / 6 + 1 / 12 )
+		dataType: double
+		formatString: 0.00
+		lineageTag: ad6dd08a-2d20-530f-98ba-09ad9f3a07fb
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	/// The night, and inside it the order of the planes, as one number for the axis of Every night.
+	column 'Place in the month' =
+			RELATED ( Nights[Number] ) + 0.12 + 0.76 * Flights[Place in the wave]
+		dataType: double
+		formatString: 0.00
+		lineageTag: 472f9859-284f-552c-ad80-08fccc8a101d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	/// For planes leaving: minutes late when they landed, less minutes late when they left.
+	column 'Change in the air' =
+			IF (
+			    Flights[Way] = "Leaving"
+			        && NOT ISBLANK ( Flights[Minutes late] )
+			        && NOT ISBLANK ( Flights[Minutes late at the other end] ),
+			    Flights[Minutes late at the other end] - Flights[Minutes late]
+			)
+		dataType: double
+		formatString: 0.0
+		lineageTag: 3b73aaed-ce99-5c84-ae0f-e88970208d1e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	/// The change in the air, rounded to the nearest five minutes.
+	column 'Change in fives' =
+			IF (
+			    NOT ISBLANK ( Flights[Change in the air] ),
+			    MROUND ( ABS ( Flights[Change in the air] ), 5 ) * SIGN ( Flights[Change in the air] )
+			)
+		dataType: int64
+		formatString: 0
+		lineageTag: 380d4eed-1004-5aca-af57-067da2cdae1c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition Flights = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "Flights.csv"), [Delimiter = ",", Columns = 13, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Row", Int64.Type}, {"Flight", type text}, {"Hub", type text}, {"Night", type date}, {"Airport", type text}, {"Way", type text}, {"Clock", type text}, {"Hours after midnight", type number}, {"Minutes late", type number}, {"Minutes late at the other end", type number}, {"Circled", type text}, {"Kind of night", type text}, {"Place in the wave", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

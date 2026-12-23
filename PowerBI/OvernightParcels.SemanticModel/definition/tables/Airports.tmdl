@@ -1,0 +1,43 @@
+/// The airports at the other end of the flights.
+table Airports
+	lineageTag: 5b51cae8-2859-52ad-b9d2-07e31d915a06
+
+	/// Airport code.
+	column Code
+		dataType: string
+		isKey
+		lineageTag: 12950591-6270-5ab0-a659-0187ccfd815b
+		summarizeBy: none
+		sourceColumn: Code
+
+		annotation SummarizationSetBy = User
+
+	/// City it serves.
+	column City
+		dataType: string
+		lineageTag: 187c6441-b639-53fd-90e0-1658ae306c6e
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = User
+
+	/// Two letter country code.
+	column Country
+		dataType: string
+		lineageTag: ec6cf23a-077e-596a-b9b0-dd4ada26b2e8
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = User
+
+	partition Airports = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "Airports.csv"), [Delimiter = ",", Columns = 3, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Code", type text}, {"City", type text}, {"Country", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

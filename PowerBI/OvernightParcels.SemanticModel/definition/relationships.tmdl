@@ -1,0 +1,15 @@
+relationship 958a618e-8750-5059-9463-de5d87d6cbda
+	fromColumn: Flights.Night
+	toColumn: Nights.Night
+
+relationship e49e0ef3-816b-569a-b0e7-031d550a02ab
+	fromColumn: Flights.Hub
+	toColumn: Companies.Hub
+
+relationship f356eecd-2fd8-54db-a3db-2c6e83264495
+	fromColumn: Flights.Airport
+	toColumn: Airports.Code
+
+relationship 7af70e7d-c6d3-51e0-99fd-5f36378cad73
+	fromColumn: Positions.Row
+	toColumn: Flights.Row

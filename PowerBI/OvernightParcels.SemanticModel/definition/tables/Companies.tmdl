@@ -1,0 +1,56 @@
+/// The three companies and the airport where each sorts its parcels.
+table Companies
+	lineageTag: 1d8517d4-9622-54a3-8064-352753e6515e
+
+	/// Airport code.
+	column Hub
+		dataType: string
+		isKey
+		lineageTag: 0f42d057-28ce-556f-a468-08921f7275a2
+		summarizeBy: none
+		sourceColumn: Hub
+
+		annotation SummarizationSetBy = User
+
+	/// FedEx, UPS or DHL.
+	column Company
+		dataType: string
+		lineageTag: b994f090-2bf6-572c-b8bf-84a0e1246e63
+		summarizeBy: none
+		sourceColumn: Company
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = User
+
+	/// Memphis, Louisville or Leipzig.
+	column City
+		dataType: string
+		lineageTag: 2ce4221d-4e2b-5776-be37-92a7173d0082
+		summarizeBy: none
+		sourceColumn: City
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = User
+
+	/// Order to list them in.
+	column Order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ffb2af7b-f5cf-58e6-94a4-0cdf8d66f643
+		summarizeBy: none
+		sourceColumn: Order
+
+		annotation SummarizationSetBy = User
+
+	partition Companies = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "Companies.csv"), [Delimiter = ",", Columns = 4, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Hub", type text}, {"Company", type text}, {"City", type text}, {"Order", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

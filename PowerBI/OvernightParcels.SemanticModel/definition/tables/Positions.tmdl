@@ -1,0 +1,89 @@
+/// Where the planes coming into Memphis were on three nights: the night before the storm, the storm, and an ordinary night.
+table Positions
+	lineageTag: 5b593da7-67d9-5a84-835f-5f4fb8c6ff17
+
+	/// One number for each place, so every dot is drawn.
+	column Point
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 830c2eac-db46-572b-bcc0-468834f155dc
+		summarizeBy: none
+		sourceColumn: Point
+
+		annotation SummarizationSetBy = User
+
+	/// The plane, the key to Flights.
+	column Row
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5b1d475d-6fad-54dd-8ead-9aa4fa491dc1
+		summarizeBy: none
+		sourceColumn: Row
+
+		annotation SummarizationSetBy = User
+
+	/// Kilometres east of Memphis airport. Minus is west.
+	column 'Km east'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 372eaea0-6b4a-5160-8802-892ad5323569
+		summarizeBy: none
+		sourceColumn: Km east
+
+		annotation SummarizationSetBy = User
+
+	/// Kilometres north of Memphis airport. Minus is south.
+	column 'Km north'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 51d44b71-f2a1-52e4-95fb-5e6a2b6f5bd6
+		summarizeBy: none
+		sourceColumn: Km north
+
+		annotation SummarizationSetBy = User
+
+	/// Minutes after 10 in the evening, only for the positions the clock steps through.
+	column Minute
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b44fdb51-3665-5d72-8e26-58d4b15892bc
+		summarizeBy: none
+		sourceColumn: Minute
+
+		annotation SummarizationSetBy = User
+
+	/// The same as a time in Memphis.
+	column Clock
+		dataType: string
+		lineageTag: b3287db1-9cd4-5deb-b477-9f92b5fc5d9a
+		summarizeBy: none
+		sourceColumn: Clock
+		sortByColumn: Minute
+
+		annotation SummarizationSetBy = User
+
+	/// Km east with the night of the storm moved to the right, so one chart can run both maps at once.
+	column 'Km across' =
+			Positions[Km east] + IF ( RELATED ( Flights[Night] ) = DATE ( 2026, 12, 3 ), 657, 0 )
+		dataType: double
+		formatString: 0.0
+		lineageTag: 429eaedd-c954-537e-bb2f-4f0d85529b6e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = User
+
+	partition Positions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "Positions.csv"), [Delimiter = ",", Columns = 6, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Point", Int64.Type}, {"Row", Int64.Type}, {"Km east", type number}, {"Km north", type number}, {"Minute", Int64.Type}, {"Clock", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

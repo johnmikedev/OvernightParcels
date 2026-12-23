@@ -1,0 +1,223 @@
+Code,City,Country
+ABE,Allentown/Bethlehem,US
+ABQ,Albuquerque,US
+ABY,Albany,US
+AFW,Fort Worth,US
+ALB,Albany,US
+AMM,Amman,JO
+AMS,Amsterdam,NL
+ANC,Anchorage,US
+AOI,Falconara Marittima (AN),IT
+ARN,Stockholm,SE
+ATH,Spata-Artemida,GR
+ATL,Atlanta,US
+ATW,Appleton,US
+AUS,Austin,US
+BAH,Manama,BH
+BCN,Barcelona,ES
+BDL,Hartford,US
+BFI,Seattle,US
+BFM,Mobile,US
+BGY,Orio al Serio (BG),IT
+BHM,Birmingham,US
+BIL,Billings,US
+BKK,Bangkok,TH
+BLL,Billund,DK
+BLQ,Bologna,IT
+BLR,Bengaluru,IN
+BMI,Bloomington/Normal,US
+BNA,Nashville,US
+BOD,Bordeaux,FR
+BOI,Boise,US
+BOS,Boston,US
+BRQ,Brno,CZ
+BRU,Zaventem,BE
+BSL,Bâle / Mulhouse,FR
+BTS,Bratislava,SK
+BUD,Budapest,HU
+BUF,Buffalo,US
+BUR,Burbank,US
+BWI,Baltimore,US
+CAE,Columbia,US
+CDG,"Paris (Roissy-en-France, Val-d'Oise)",FR
+CGN,Köln (Cologne),DE
+CHA,Chattanooga,US
+CHS,Charleston,US
+CIA,Rome,IT
+CID,Cedar Rapids,US
+CLE,Cleveland,US
+CLJ,Cluj-Napoca,RO
+CLT,Charlotte,US
+COS,Colorado Springs,US
+CPH,Copenhagen,DK
+CVG,Cincinnati / Covington,US
+DAY,Dayton,US
+DEN,Denver,US
+DFW,Dallas-Fort Worth,US
+DJT,West Palm Beach,US
+DSM,Des Moines,US
+DTW,Detroit,US
+DUB,Dublin,IE
+DWC,Dubai(Jebel Ali),AE
+DXB,Dubai,AE
+EDI,"Ingliston, Edinburgh",GB
+ELP,El Paso,US
+EMA,"Nottingham, Leicestershire",GB
+EWR,Newark,US
+FAR,Fargo,US
+FAT,Fresno,US
+FLL,Fort Lauderdale,US
+FNT,Flint,US
+FRA,Frankfurt am Main,DE
+FSD,Sioux Falls,US
+FWA,Fort Wayne,US
+GDL,Guadalajara,MX
+GDN,Gdańsk,PL
+GEG,Spokane,US
+GJT,Grand Junction,US
+GOT,Göteborg,SE
+GRR,Grand Rapids,US
+GSO,Greensboro,US
+GSP,Greenville/Greer/Spartanburg,US
+GVA,Geneva,CH
+GYY,Gary,US
+HAN,Hanoi (Soc Son),VN
+HEL,Helsinki (Vantaa),FI
+HKG,Hong Kong,HK
+HNL,"Honolulu, Oahu",US
+HRL,Harlingen,US
+HSV,Huntsville,US
+HTS,Huntington,US
+IAD,Dulles,US
+IAH,Houston,US
+ICN,Seoul,KR
+ICT,Wichita,US
+ILN,Wilmington,US
+IND,Indianapolis,US
+IST,Istanbul,TR
+JAN,Jackson,US
+JAX,Jacksonville,US
+JFK,New York,US
+KIX,Osaka,JP
+KTW,Katowice,PL
+LAN,Lansing,US
+LAS,Las Vegas,US
+LAX,Los Angeles,US
+LBB,Lubbock,US
+LCA,Larnaca,CY
+LCK,Columbus,US
+LFT,Lafayette,US
+LGB,Long Beach,US
+LGG,Grâce-Hollogne,BE
+LHR,London,GB
+LIS,Lisbon,PT
+LIT,Little Rock,US
+LJU,Zgornji Brnik,SI
+LNZ,Linz,AT
+LRD,Laredo,US
+LTN,"Luton, Luton",GB
+LYS,"Colombier-Saugnieu, Rhône",FR
+MAD,Madrid,ES
+MCI,Kansas City,US
+MCO,Orlando,US
+MDT,Harrisburg,US
+MEM,Memphis,US
+MEX,Mexico City,MX
+MFE,McAllen,US
+MHR,Sacramento,US
+MHT,Manchester,US
+MIA,Miami,US
+MKE,Milwaukee,US
+MLA,Valletta,MT
+MRS,"Marignane, Bouches-du-Rhône",FR
+MSN,Madison,US
+MSP,Minneapolis,US
+MSY,New Orleans,US
+MTY,Monterrey,MX
+MUC,Munich,DE
+MXP,Ferno (VA),IT
+NLU,Mexico City,MX
+NRT,Narita,JP
+NSE,Milton,US
+NTE,Nantes,FR
+OAK,Oakland,US
+OBBS,Sitrah,BH
+OKC,Oklahoma City,US
+OMA,Omaha,US
+ONT,Ontario,US
+OPO,Porto,PT
+ORB,Örebro,SE
+ORD,Chicago,US
+ORF,Norfolk,US
+OSL,Oslo (Gardermoen),NO
+OSR,Mošnov,CZ
+OTP,Otopeni,RO
+PAC,Albrook,PA
+PDX,Portland,US
+PHL,Philadelphia,US
+PHX,Phoenix,US
+PIA,Peoria,US
+PIT,Pittsburgh,US
+PNS,Pensacola,US
+PSA,Pisa (PI),IT
+PTY,Tocumen,PA
+PVD,Providence/Warwick,US
+PWM,Portland,US
+RDU,Raleigh/Durham,US
+RFD,Chicago/Rockford,US
+RIC,Richmond,US
+RIX,Riga,LV
+RNO,Reno,US
+ROA,Roanoke,US
+ROC,Rochester,US
+RST,Rochester,US
+RSW,Fort Myers,US
+SAN,San Diego,US
+SAT,San Antonio,US
+SAV,Savannah,US
+SAW,"Pendik, Istanbul",TR
+SBD,San Bernardino,US
+SBN,South Bend,US
+SDF,Louisville,US
+SEA,Seattle,US
+SFO,San Francisco,US
+SGF,Springfield,US
+SHV,Shreveport,US
+SIN,Singapore,SG
+SJC,San Jose,US
+SJU,San Juan,PR
+SKG,Thessaloniki,GR
+SLC,Salt Lake City,US
+SMF,Sacramento,US
+SNA,Santa Ana,US
+SNN,Shannon,IE
+SOF,Sofia,BG
+STL,St Louis,US
+STN,"London, Essex",GB
+STR,Stuttgart,DE
+SWF,Newburgh,US
+SYD,Sydney (Mascot),AU
+SYR,Syracuse,US
+SZX,Shenzhen,CN
+TLH,Tallahassee,US
+TLS,Toulouse/Blagnac,FR
+TLV,Tel Aviv,IL
+TPA,Tampa,US
+TUL,Tulsa,US
+TUS,Tucson,US
+TYS,Knoxville/Maryville,US
+VBS,Montichiari (BS),IT
+VCE,Venezia (VE),IT
+VCP,Campinas,BR
+VIT,Alava,ES
+VNO,Vilnius,LT
+WAW,Warsaw,PL
+YEG,Edmonton,CA
+YHM,Hamilton,CA
+YMX,Montréal,CA
+YOW,Ottawa,CA
+YVR,Vancouver,CA
+YWG,Winnipeg,CA
+YYC,Calgary,CA
+YYZ,Toronto,CA
+ZAG,Velika Gorica,HR

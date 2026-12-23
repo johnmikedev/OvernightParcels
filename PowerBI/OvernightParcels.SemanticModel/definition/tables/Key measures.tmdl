@@ -1,0 +1,298 @@
+table 'Key measures'
+	lineageTag: ecd2d501-3a78-59c1-aa1b-8a6051b5348b
+
+	/// Planes that landed or left.
+	measure Planes =
+			COUNTROWS ( Flights )
+		formatString: #,0
+		lineageTag: 8a12e608-8396-58a2-a3da-0dcc12b8df97
+
+	/// Planes with a usual time to compare with.
+	measure 'Planes judged' =
+			COUNT ( Flights[Minutes late] )
+		formatString: #,0
+		lineageTag: 89bd3d11-d5c4-59f6-a75f-910e4b366d28
+
+	/// Planes more than 15 minutes after their usual time.
+	measure 'Planes late' =
+			CALCULATE ( [Planes], KEEPFILTERS ( Flights[Minutes late] > 15 ) )
+		formatString: #,0
+		lineageTag: b46be3f9-4c60-533d-a1c5-d55763d29262
+
+	/// Minutes late of the middle plane, on nights with at least 20 planes to judge.
+	measure 'Middle plane' =
+			IF ( [Planes judged] >= 20, MEDIAN ( Flights[Minutes late] ) )
+		formatString: 0.0
+		lineageTag: 2429d0e7-8dbd-5999-a9aa-c1d3e299ae53
+
+	/// Planes that flew at least one full circle before landing.
+	measure 'Planes that circled' =
+			CALCULATE ( [Planes], KEEPFILTERS ( Flights[Circled] = "Yes" ) )
+		formatString: #,0
+		lineageTag: 2a52df2a-20a9-59b8-93a3-2ef81c315675
+
+	/// Planes on the map at a moment of the night.
+	measure 'Planes in the air' =
+			CALCULATE ( DISTINCTCOUNT ( Positions[Row] ), KEEPFILTERS ( NOT ISBLANK ( Positions[Minute] ) ) )
+		formatString: #,0
+		lineageTag: 83b9a113-ed5f-5103-81bf-1c8ecc433000
+
+	/// Headline of The map.
+	measure 'Map headline' =
+			VAR storm = CALCULATE ( [Planes that circled], Flights[Way] = "Landing", Nights[Night] = DATE ( 2026, 12, 3 ), Companies[City] = "Memphis" )
+			VAR quiet = CALCULATE ( [Planes that circled], Flights[Way] = "Landing", Nights[Night] = DATE ( 2026, 12, 2 ), Companies[City] = "Memphis" )
+			RETURN
+			    "On 3 December, " & storm & " planes flew circles before they could land. The night before, " & IF ( quiet = 0, "none did", quiet & " did" )
+		lineageTag: 98eb08ad-d713-51db-a297-8de357130705
+
+	/// Title of the small chart on The map.
+	measure 'Still in the air' =
+			VAR storm = CALCULATE ( [Planes in the air], Positions[Minute] = 240, Nights[Night] = DATE ( 2026, 12, 3 ) )
+			VAR quiet = CALCULATE ( [Planes in the air], Positions[Minute] = 240, Nights[Night] = DATE ( 2026, 12, 2 ) )
+			RETURN
+			    "At 2 in the morning " & storm & " planes were still in the air near Memphis. The night before " & IF ( quiet = 0, "they had all landed", "it was " & quiet )
+		lineageTag: 6f8c3870-8fce-5077-ba56-c636267a0ec9
+
+	/// The night over each map, and how many planes landed.
+	measure 'Map night' =
+			SELECTEDVALUE ( Nights[Name] ) & IF ( SELECTEDVALUE ( Nights[Night] ) = DATE ( 2026, 12, 3 ), ", the storm", ", the night before" )
+		lineageTag: 8b6eeec1-673d-5ba8-8552-51fdd8f9e846
+
+	/// The line under the night over each map. Counts the landings that were seen, the same planes as the tracks.
+	measure 'Map count' =
+			VAR landed = CALCULATE ( [Planes], Flights[Way] = "Landing", NOT ISBLANK ( Flights[Hours after midnight] ) )
+			VAR circled = CALCULATE ( [Planes that circled], Flights[Way] = "Landing" )
+			RETURN
+			    landed & " planes landed" & IF ( circled = 0, " and none had to circle", ", " & circled & " of them after flying circles" )
+		lineageTag: 13d10cd2-269f-54d4-a10e-8276f81d8f7c
+
+	/// The average for the same ten minutes over the ordinary weeknights.
+	measure 'Planes on an ordinary night' =
+			VAR howmany =
+			    CALCULATE (
+			        DISTINCTCOUNT ( Flights[Night] ),
+			        REMOVEFILTERS ( Nights ),
+			        REMOVEFILTERS ( Flights[Ten minutes] ),
+			        Flights[Kind of night] = "Ordinary night"
+			    )
+			RETURN
+			    DIVIDE (
+			        CALCULATE ( [Planes], REMOVEFILTERS ( Nights ), Flights[Kind of night] = "Ordinary night" ),
+			        howmany
+			    )
+		formatString: 0.0
+		lineageTag: 8d41055d-0774-578a-bde9-053bbef418b6
+
+	/// The middle plane of the night as it left, for the buttons that pick a night.
+	measure 'Night in short' =
+			VAR minutes = CALCULATE ( [Middle plane], Flights[Way] = "Leaving" )
+			VAR size = ABS ( ROUND ( minutes, 0 ) )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( minutes ),
+			        IF ( size = 0, "on time", size & IF ( minutes > 0, " late", " early" ) )
+			    )
+		lineageTag: 4a618d08-cc58-5795-97c1-8224c1e76fe6
+
+	/// Headline of The storm. Follows the night you pick.
+	measure 'Storm headline' =
+			VAR judged = CALCULATE ( [Planes judged], Flights[Way] = "Leaving" )
+			VAR late = CALCULATE ( [Planes late], Flights[Way] = "Leaving" )
+			VAR minutes = CALCULATE ( [Middle plane], Flights[Way] = "Leaving" )
+			VAR size = ABS ( ROUND ( minutes, 0 ) )
+			VAR words = size & IF ( size = 1, " minute", " minutes" )
+			VAR howmany = IF ( late = judged, "All " & judged, late & " of " & judged )
+			VAR middle =
+			    SWITCH (
+			        TRUE (),
+			        size = 0, "on time",
+			        minutes > 0, "by " & words,
+			        words & " early"
+			    )
+			RETURN
+			    howmany & " planes left Memphis late on " & SELECTEDVALUE ( Nights[Name] ) & ", the middle one " & middle
+		lineageTag: 00f47066-b547-542a-9c98-83f10e682178
+
+	/// The lines under the headline of The storm.
+	measure 'Storm text' =
+			VAR leaving = CALCULATE ( [Planes], Flights[Way] = "Leaving" )
+			VAR judged = CALCULATE ( [Planes judged], Flights[Way] = "Leaving" )
+			VAR far = COUNTROWS ( FILTER ( Flights, NOT ISBLANK ( Flights[Minutes late] ) && ( Flights[Minutes late] < -60 || Flights[Minutes late] > 200 || Flights[Hours after midnight] < -3 || Flights[Hours after midnight] > 7.25 ) ) )
+			RETURN
+			    "Each mark is a FedEx plane. The higher it is, the later it was for its own usual time, and red is over 15 minutes late. "
+			        & leaving - judged & " of the " & leaving & " that left can't be judged and aren't drawn."
+			        & IF ( far > 0, " " & far & " more " & IF ( far = 1, "is", "are" ) & " off the scale." )
+		lineageTag: d43158ed-2754-52a4-b39f-bef934ed69b3
+
+	/// 1:23 in the morning, on the night of the storm only.
+	measure 'Pause begins' =
+			IF ( SELECTEDVALUE ( Nights[Night] ) = DATE ( 2026, 12, 3 ), 1 + 23 / 60 )
+		formatString: 0.00
+		lineageTag: 14e8d823-111a-5cdc-8c11-4071631dc911
+
+	/// 2:00 in the morning, on the night of the storm only.
+	measure 'Pause ends' =
+			IF ( SELECTEDVALUE ( Nights[Night] ) = DATE ( 2026, 12, 3 ), 2.0 )
+		formatString: 0.00
+		lineageTag: c62963cf-c68f-52c1-9305-aedf56d977d9
+
+	/// Planes that landed after 1:23 and before 2:00 in the morning.
+	measure 'Landings in the pause' =
+			CALCULATE (
+			    [Planes],
+			    Flights[Way] = "Landing",
+			    Flights[Hours after midnight] >= 1 + 24 / 60,
+			    Flights[Hours after midnight] < 1 + 59 / 60
+			)
+		formatString: 0
+		lineageTag: 8c770250-f024-507d-bdc4-3063242db2d2
+
+	/// What the marked pause was, on the night of the storm only.
+	measure 'Pause note' =
+			IF (
+			    NOT ISBLANK ( [Pause begins] ),
+			    "Thunderstorm. From 1:23 to 2:00 " & IF ( [Landings in the pause] = 1, "one plane lands", [Landings in the pause] & " planes land" )
+			)
+		lineageTag: 62d0512d-cb7b-5451-8f5e-75873f31454f
+
+	/// Headline of Every night. Follows the choice of leaving or landing.
+	measure 'Every night headline' =
+			VAR verb = IF ( SELECTEDVALUE ( Flights[Way], "Leaving" ) = "Leaving", "left ", "reached " )
+			VAR each =
+			    ADDCOLUMNS ( SUMMARIZE ( Flights, Companies[City], Nights[Night], Nights[Name] ), "@late", [Middle plane] )
+			VAR worst = TOPN ( 1, each, [@late], DESC )
+			VAR most = MAXX ( worst, [@late] )
+			VAR next = MAXX ( FILTER ( each, [@late] < most ), [@late] )
+			RETURN
+			    "On " & MAXX ( worst, Nights[Name] ) & " the middle plane " & verb & MAXX ( worst, Companies[City] ) & " " & FORMAT ( most, "0" )
+			        & " minutes late. The next worst night was " & FORMAT ( next, "0" )
+		lineageTag: 1a3f26bf-d715-5283-85a4-0d4884c00ec2
+
+	/// The lines under the headline of Every night.
+	measure 'Every night text' =
+			VAR verb = IF ( SELECTEDVALUE ( Flights[Way], "Leaving" ) = "Leaving", "left", "landed" )
+			VAR far = COUNTROWS ( FILTER ( Flights, Flights[Minutes late] < -70 || Flights[Minutes late] > 140 ) )
+			RETURN
+			    "Each dot is a plane, in the order they " & verb & ". " & far & " are off the scale. Red is over 15 minutes late. Nights with under 20 planes aren't in the headline, and Thanksgiving has no usual time in the US."
+		lineageTag: 546ce16d-f51b-5fcc-89ef-238155edb0fa
+
+	/// Minutes late of the middle plane at Memphis on 3 December, in words.
+	measure 'Storm in short' =
+			FORMAT (
+			    CALCULATE (
+			        [Middle plane],
+			        REMOVEFILTERS ( Nights ),
+			        REMOVEFILTERS ( Companies ),
+			        Nights[Night] = DATE ( 2026, 12, 3 ),
+			        Companies[City] = "Memphis"
+			    ),
+			    "0"
+			) & " minutes late"
+		lineageTag: b8ce1bfe-6ba1-5210-a1a0-85bf360ed048
+
+	/// Planes that left more than half an hour late and whose landing was seen too.
+	measure 'Very late planes' =
+			CALCULATE (
+			    [Planes],
+			    Flights[Way] = "Leaving",
+			    KEEPFILTERS ( Flights[Minutes late] > 30 ),
+			    KEEPFILTERS ( NOT ISBLANK ( Flights[Change in the air] ) )
+			)
+		formatString: #,0
+		lineageTag: 723e5706-c634-5540-bc1b-ad9d7c0f479f
+
+	/// Minutes the middle one of those planes lost in the air. Minus means won back.
+	measure 'Change for very late planes' =
+			CALCULATE (
+			    MEDIAN ( Flights[Change in the air] ),
+			    Flights[Way] = "Leaving",
+			    KEEPFILTERS ( Flights[Minutes late] > 30 )
+			)
+		formatString: 0.0
+		lineageTag: d6b8ad25-8a3c-5fbe-8b84-50f86ccc3094
+
+	/// Planes leaving with a lateness at both airports.
+	measure 'Planes seen at both ends' =
+			COUNT ( Flights[Change in the air] )
+		formatString: #,0
+		lineageTag: 95ee1449-64f9-5cad-bdcc-a9b968a46850
+
+	/// Headline of In the air. Follows the company you pick.
+	measure 'In the air headline' =
+			VAR who = IF ( HASONEVALUE ( Companies[Company] ), SELECTEDVALUE ( Companies[Company] ) & " planes", "planes" )
+			VAR change = [Change for very late planes]
+			VAR result =
+			    SWITCH (
+			        TRUE (),
+			        ABS ( change ) < 2, "They landed just as late",
+			        change < 0, "In the air the middle one won back " & FORMAT ( - change, "0" ) & " minutes",
+			        "In the air the middle one lost " & FORMAT ( change, "0" ) & " more"
+			    )
+			RETURN
+			    FORMAT ( [Very late planes], "#,0" ) & " " & who & " left more than half an hour late. " & result
+		lineageTag: 29781c7b-c31a-5592-987a-4fe63ddf18d1
+
+	/// The lines under the headline of In the air.
+	measure 'In the air text' =
+			VAR far = COUNTROWS ( FILTER ( Flights, NOT ISBLANK ( Flights[Change in the air] ) && ( Flights[Minutes late] < -60 || Flights[Minutes late] > 180 || Flights[Minutes late at the other end] < -60 || Flights[Minutes late at the other end] > 180 ) ) )
+			RETURN
+			    "Each dot is a plane leaving on a weeknight, " & FORMAT ( [Planes seen at both ends], "#,0" ) & " in all. " & far & " are off the scale. Across is how late it left, up is how late it landed. If pilots made up time, the dots on the right would sit lower."
+		lineageTag: a81cd88e-240c-53e8-acff-c8d0bf7cce84
+
+	/// The line under the title of the histogram. Follows the company you pick.
+	measure 'Histogram note' =
+			VAR far = CALCULATE ( [Very late planes], KEEPFILTERS ( ABS ( Flights[Change in fives] ) > 42.5 ) )
+			VAR lost = CALCULATE ( MAX ( Flights[Change in the air] ), Flights[Way] = "Leaving", KEEPFILTERS ( Flights[Minutes late] > 30 ) )
+			RETURN
+			    "Minus is time won back" & SWITCH ( TRUE (), far = 1, ". One that lost " & FORMAT ( lost, "0" ) & " isn't drawn", far > 1, ". " & far & " aren't drawn" )
+		lineageTag: 0aca5545-6a89-5876-9ffb-638d75d9dab1
+
+	/// Start of the ten minutes as a time, for the tooltips.
+	measure 'Ten minutes from' =
+			VAR begins = SELECTEDVALUE ( Flights[Ten minutes] ) - 1 / 12
+			RETURN
+			    IF ( NOT ISBLANK ( SELECTEDVALUE ( Flights[Ten minutes] ) ), LOWER ( FORMAT ( MOD ( ROUND ( begins * 6, 0 ) / 6 + 24, 24 ) / 24, "h:nn AM/PM" ) ) )
+		lineageTag: 2f75a32c-1580-54e2-8154-df9dd7410da6
+
+	/// Time on the airport's own clock, for the tooltips.
+	measure 'Time on the runway' =
+			SELECTEDVALUE ( Flights[Clock] )
+		lineageTag: 1efdd8db-d756-5ef9-89ca-9488a874b6f4
+
+	/// City at the other end, for the tooltips.
+	measure 'Other airport' =
+			MAXX ( Flights, RELATED ( Airports[City] ) & ", " & RELATED ( Airports[Country] ) )
+		lineageTag: 77b2ae95-daf5-5c52-9cc2-379ef0ede26b
+
+	/// Minutes late or early in words, for the tooltips.
+	measure 'Against its usual time' =
+			VAR minutes = MAX ( Flights[Minutes late] )
+			VAR size = ABS ( ROUND ( minutes, 0 ) )
+			VAR words = size & IF ( size = 1, " minute", " minutes" )
+			RETURN
+			    IF ( NOT ISBLANK ( minutes ), IF ( size = 0, "on time", words & IF ( minutes > 0, " late", " early" ) ) )
+		lineageTag: 0b9a910e-2b9c-5276-aaf8-869d2e1a3bd9
+
+	/// Yes if the plane had to circle before it landed, for the tooltips.
+	measure 'Flew circles' =
+			MAX ( Flights[Circled] )
+		lineageTag: 925b9bd9-cd37-5fc0-9650-5203968bd403
+
+	column Value
+		dataType: string
+		isHidden
+		lineageTag: 05d8504e-6669-5f7c-8fda-896cb6fe0d54
+		summarizeBy: none
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Key measures' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Value = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

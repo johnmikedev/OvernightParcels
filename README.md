@@ -40,6 +40,14 @@ FedEx and UPS land about the same number of planes, but FedEx lands most of them
 
 I can see planes, not parcels. Each flight is only compared with itself, so a company that is late every night would look fine. It was one storm. The archive for 18 December has planes missing, so the night of 17 December isn't in the comparisons.
 
+## The Power BI report
+
+![The storm map in Power BI](PowerBI/Screens/TheMap.png)
+
+Open `PowerBI/OvernightParcels.pbix`, the data is inside. Press play on the first page and both nights run at the same minute. The other three pages show a night you pick plane by plane, all 28 nights at the three airports, and whether late planes won time back.
+
+The same report is there as text files too, `OvernightParcels.pbip`. For that one you have to change one line, `DataFolder` in `OvernightParcels.SemanticModel/definition/expressions.tmdl`, to the folder where you keep `PowerBI/Data`.
+
 ## Files
 
 - `Data/` has the tables, explained in `Data/Fields.md`

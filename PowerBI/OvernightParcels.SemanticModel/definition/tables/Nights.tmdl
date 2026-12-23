@@ -1,0 +1,65 @@
+/// One row for each of the 28 nights. A night carries the date of its evening.
+table Nights
+	lineageTag: 4be66863-f399-524e-9a40-35fd0e33f3b1
+
+	/// Date of the evening.
+	column Night
+		dataType: dateTime
+		isKey
+		formatString: d mmmm yyyy
+		lineageTag: 4937a5a9-7325-5f5b-aef9-4d9805f0069a
+		summarizeBy: none
+		sourceColumn: Night
+
+		annotation SummarizationSetBy = User
+
+	/// The date in words, 3 December.
+	column Name
+		dataType: string
+		lineageTag: c4c0cfad-9216-5cc0-bce4-984101e75f24
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Night
+
+		annotation SummarizationSetBy = User
+
+	/// The date in short, 3 Dec.
+	column 'Short name'
+		dataType: string
+		lineageTag: 4fc26bda-9524-54d1-8f74-f68939e2b751
+		summarizeBy: none
+		sourceColumn: Short name
+		sortByColumn: Night
+
+		annotation SummarizationSetBy = User
+
+	/// Day of the week the night began on.
+	column Weekday
+		dataType: string
+		lineageTag: bab5c01c-d438-588a-b5fa-d726de1fb2a6
+		summarizeBy: none
+		sourceColumn: Weekday
+
+		annotation SummarizationSetBy = User
+
+	/// 0 for 23 November to 27 for 20 December.
+	column Number
+		dataType: int64
+		formatString: 0
+		lineageTag: b3e008ff-65ec-51c4-abf5-da89b2d19860
+		summarizeBy: none
+		sourceColumn: Number
+
+		annotation SummarizationSetBy = User
+
+	partition Nights = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "Nights.csv"), [Delimiter = ",", Columns = 5, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Night", type date}, {"Name", type text}, {"Short name", type text}, {"Weekday", type text}, {"Number", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

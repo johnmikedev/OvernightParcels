@@ -1,0 +1,6 @@
+/// The folder with the csv files. The one line to change after downloading.
+expression DataFolder = "C:\OvernightParcels\PowerBI\Data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 3100f29c-89d7-5431-ac96-7671035cd29b
+
+	annotation PBI_ResultType = Text
+
